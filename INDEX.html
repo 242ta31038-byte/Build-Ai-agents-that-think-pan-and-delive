@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Autonomous AI Agent | Hackathon</title>
+
+<style>
+body{
+    margin:0;
+    font-family:Segoe UI, sans-serif;
+    background:linear-gradient(135deg,#006d6d,#00bfbf);
+    color:white;
+}
+.container{padding:20px;max-width:1100px;margin:auto}
+.card{
+    background:rgba(255,255,255,0.12);
+    border-radius:18px;
+    padding:20px;
+    margin-top:20px;
+    animation:fadeIn 1s ease;
+}
+h1,h2,h3{color:#eaffff}
+button{
+    background:#00ffff;
+    border:none;
+    padding:12px 20px;
+    border-radius:12px;
+    font-size:16px;
+    cursor:pointer;
+    margin-top:10px;
+}
+button:hover{transform:scale(1.05)}
+input,select,textarea{
+    width:100%;
+    padding:10px;
+    margin-top:8px;
+    border-radius:10px;
+    border:none;
+}
+.hidden{display:none}
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:15px;
+}
+th,td{
+    border:1px solid rgba(255,255,255,0.4);
+    padding:10px;
+    text-align:center;
+}
+.status-pending{color:#ffd966}
+.status-progress{color:#00e6ff}
+.status-done{color:#7CFF7C}
+.status-fail{color:#ff7070}
+@keyframes fadeIn{
+    from{opacity:0;transform:translateY(20px)}
+    to{opacity:1;transform:translateY(0)}
+}
+.center{text-align:center}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<!-- WELCOME -->
+<div class="card center" id="welcome">
+<h1>🤖 Autonomous AI Agent</h1>
+<p>Think • Plan • Execute • Verify • Adapt</p>
+<p style="font-size:60px">👦📘 👧💡</p>
+<button onclick="start()">Start</button>
+</div>
+
+<!-- MODE -->
+<div class="card hidden" id="mode">
+<h2>Select Goal Type</h2>
+<button onclick="showStudy()">📘 Study Planner Agent</button>
+<button onclick="showHack()">🏆 Hackathon Agent</button>
+</div>
+
+<!-- STUDY -->
+<div class="card hidden" id="study">
+<h2>📘 Smart Study Schedule Agent</h2>
+
+<label>Subjects (comma separated)</label>
+<input id="subs" placeholder="Maths, Physics, Chemistry">
+
+<label>Difficulty (Easy / Moderate / Hard)</label>
+<input id="diffs" placeholder="Hard, Moderate, Easy">
+
+<label>Total Daily Study Hours</label>
+<input id="hours" type="number" placeholder="6">
+
+<button onclick="runStudyAgent()">Generate Plan</button>
+
+<div id="studyOutput"></div>
+</div>
+
+<!-- HACKATHON -->
+<div class="card hidden" id="hack">
+<h2>🏆 Hackathon Autonomous Agent</h2>
+
+<label>Hackathon Level</label>
+<select id="level">
+<option>Intermediate</option>
+<option>Engineering</option>
+<option>Office / Professional</option>
+<option>Other</option>
+</select>
+
+<label>Problem Topic</label>
+<input id="topic" placeholder="AI Study Planner Agent">
+
+<button onclick="runHackAgent()">Build Agent</button>
+
+<div id="hackOutput"></div>
+</div>
+
+</div>
+
+<script>
+function start(){
+    welcome.classList.add("hidden");
+    mode.classList.remove("hidden");
+}
+function showStudy(){
+    mode.classList.add("hidden");
+    study.classList.remove("hidden");
+}
+function showHack(){
+    mode.classList.add("hidden");
+    hack.classList.remove("hidden");
+}
+
+/* STUDY AGENT */
+function runStudyAgent(){
+    let s=subs.value.split(",");
+    let d=diffs.value.split(",");
+    let t=parseInt(hours.value);
+
+    let weight={Easy:1,Moderate:2,Hard:3};
+    let sum=0;
+    d.forEach(x=>sum+=weight[x.trim()]);
+
+    let html=`<h3>🧠 Agent Thinking</h3>
+    <p>Analyzing subjects & difficulty</p>
+
+    <h3>🗂 Execution Plan</h3>
+    <table><tr><th>Step</th><th>Status</th></tr>
+    <tr><td>Analyze Input</td><td class="status-done">Completed</td></tr>
+    <tr><td>Allocate Time</td><td class="status-done">Completed</td></tr>
+    <tr><td>Create Timetable</td><td class="status-done">Completed</td></tr>
+    </table>
+
+    <h3>📅 Daily Timetable (IST)</h3>
+    <table><tr><th>Subject</th><th>Study Time</th></tr>`;
+
+    s.forEach((sub,i)=>{
+        let hrs=(weight[d[i].trim()]/sum)*t;
+        let h=Math.floor(hrs);
+        let m=Math.round((hrs-h)*60);
+        html+=`<tr><td>${sub}</td><td>${h} hrs ${m} mins</td></tr>`;
+    });
+
+    html+=`</table>`;
+    studyOutput.innerHTML=html;
+}
+
+/* HACKATHON AGENT */
+function runHackAgent(){
+    let lvl=level.value;
+    let t=topic.value;
+
+    hackOutput.innerHTML=`
+<h3>🧠 Agent Understanding</h3>
+<p>Goal: Build solution for <b>${t}</b> (${lvl} level)</p>
+
+<h3>🗂 Multi-Step Execution Plan</h3>
+<table>
+<tr><th>Step</th><th>Status</th></tr>
+<tr><td>Requirement Analysis</td><td class="status-done">Completed</td></tr>
+<tr><td>Agent Design</td><td class="status-done">Completed</td></tr>
+<tr><td>Implementation</td><td class="status-progress">In Progress</td></tr>
+<tr><td>Verification</td><td class="status-pending">Pending</td></tr>
+</table>
+
+<h3>🏗 Architecture</h3>
+<ul>
+<li>Goal Interpreter Agent</li>
+<li>Planner Agent</li>
+<li>Execution Agent</li>
+<li>Memory & Context Store</li>
+<li>Verification Agent</li>
+</ul>
+
+<h3>🧩 Sample Agent Logic</h3>
+<pre>
+Input Goal →
+Break into steps →
+Execute →
+Verify →
+Replan if failed
+</pre>
+
+<h3>🛣 Roadmap</h3>
+<p>
+Day 1: Problem + Design<br>
+Day 2: Agent Implementation<br>
+Day 3: Testing + Demo
+</p>
+
+<h3>🎤 How to Explain to Judges</h3>
+<p>
+"Our AI agent does not just respond.  
+It plans, executes, verifies, and adapts autonomously."
+</p>
+
+<h3>❓ Expected Q&A</h3>
+<p><b>Q:</b> Why is this an AI agent?<br>
+<b>A:</b> It has planning, execution, memory, and replanning.</p>
+`;
+}
+</script>
+
+</body>
+</html>
